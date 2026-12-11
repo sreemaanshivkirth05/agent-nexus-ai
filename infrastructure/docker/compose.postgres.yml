@@ -1,0 +1,57 @@
+name: agent-nexus-foundation
+
+x-postgres: &postgres
+  image: pgvector/pgvector:0.8.7-pg17-bookworm@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+  cpus: 1.0
+  mem_limit: 768m
+  shm_size: 128m
+  entrypoint:
+    - /bin/sh
+    - -ec
+    - |
+      if [ -z "$$POSTGRES_PASSWORD" ] || [ -z "$$NEXUS_RUNTIME_PASSWORD" ]; then
+        echo "Configure the local admin and runtime database passwords." >&2
+        exit 1
+      fi
+      exec /usr/local/bin/docker-entrypoint.sh "$$@"
+    - postgres-entrypoint
+  command: ["postgres", "-c", "max_connections=40", "-c", "shared_buffers=128MB"]
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+    interval: 3s
+    timeout: 3s
+    retries: 15
+    start_period: 10s
+
+services:
+  postgres-dev:
+    <<: *postgres
+    profiles: [db-dev]
+    environment:
+      POSTGRES_USER: nexus_migrator
+      POSTGRES_DB: nexus_dev
+      POSTGRES_PASSWORD: ${NEXUS_DEV_DB_ADMIN_PASSWORD:-}
+      NEXUS_RUNTIME_PASSWORD: ${NEXUS_DEV_DB_RUNTIME_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${NEXUS_DEV_DB_PORT:-55432}:5432"
+    volumes:
+      - postgres-dev:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/10-runtime-role.sql:ro
+
+  postgres-test:
+    <<: *postgres
+    profiles: [db-test]
+    environment:
+      POSTGRES_USER: nexus_migrator
+      POSTGRES_DB: nexus_test
+      POSTGRES_PASSWORD: ${NEXUS_TEST_DB_ADMIN_PASSWORD:-}
+      NEXUS_RUNTIME_PASSWORD: ${NEXUS_TEST_DB_RUNTIME_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${NEXUS_TEST_DB_PORT:-55433}:5432"
+    volumes:
+      - postgres-test:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/10-runtime-role.sql:ro
+
+volumes:
+  postgres-dev:
+  postgres-test:

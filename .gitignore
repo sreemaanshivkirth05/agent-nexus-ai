@@ -1,0 +1,32 @@
+# Local environments and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.venv/
+venv/
+
+# Python and local tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local data and logs
+.local/
+*.sqlite3
+*.db
+storage/
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
