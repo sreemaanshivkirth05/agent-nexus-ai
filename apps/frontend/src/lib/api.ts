@@ -27,6 +27,7 @@ const messages: Record<number, string> = {
   404: "This resource is unavailable or you do not have access.",
   409: "This change conflicts with existing data or the current state.",
   413: "This request is too large.",
+  415: "This upload format is unsupported.",
   422: "Check the submitted fields and try again.",
   429: "Too many attempts. Wait before trying again.",
   500: "The gateway could not complete this request.",
@@ -61,6 +62,7 @@ export function normalizeError(status: number, headers: Headers, value?: unknown
 export type ApiOptions = {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
+  rawBody?: Blob;
   signal?: AbortSignal;
   browser?: boolean;
   authenticated?: boolean;
@@ -78,10 +80,11 @@ export async function request<T>(
   const url = new URL(path, endpoint);
   if (url.origin !== endpoint.origin) throw new Error("Invalid gateway origin.");
   const headers = new Headers({ Accept: "application/json" });
-  if (options.body !== undefined) headers.set("Content-Type", "application/json");
+  if (options.rawBody) headers.set("Content-Type", "application/octet-stream");
+  else if (options.body !== undefined) headers.set("Content-Type", "application/json");
   if (options.browser) headers.set("X-Nexus-CSRF", "1");
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  const timeout = AbortSignal.timeout(8000);
+  const timeout = AbortSignal.timeout(options.rawBody ? 16000 : 12000);
   const signal = options.signal ? AbortSignal.any([timeout, options.signal]) : timeout;
   let response: Response;
   try {
@@ -92,7 +95,8 @@ export async function request<T>(
       credentials: options.browser ? "include" : "omit",
       cache: "no-store",
       redirect: "error",
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        options.rawBody ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
     });
   } catch (error) {
     if (options.signal?.aborted) throw error;

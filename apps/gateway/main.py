@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware import Middleware
 
-from apps.gateway import agents
+from apps.gateway import agents, mcp
 from apps.gateway.errors import (
     REQUEST_ID_HEADER,
     ErrorEnvelope,
@@ -61,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 app.state.passwords = Passwords()
                 await app.state.passwords.start()
                 app.state.auth_limiter = AuthLimiter()
+                mcp.setup(app)
             app.state.ready = True
             logger.info("gateway_started")
             yield
@@ -115,6 +116,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.include_router(workspaces.router)
         app.include_router(agents.registry)
         app.include_router(agents.executions)
+        app.include_router(mcp.router)
+        app.include_router(mcp.health)
 
     @app.get("/health/live", tags=["Health"])
     async def liveness() -> HealthResponse:

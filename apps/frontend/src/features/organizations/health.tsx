@@ -1,5 +1,7 @@
 "use client";
 
+import { McpHealth } from "@/features/mcp/common";
+
 import { useQuery } from "@tanstack/react-query";
 import { Activity, Database, Server } from "lucide-react";
 import { useSyncExternalStore } from "react";
@@ -113,6 +115,7 @@ function Status() {
       )}
       <div className="grid gap-4 lg:grid-cols-2">
         <AgentStatus />
+        <McpHealth />
         <Probe kind="Liveness" probe={live} online={online} />
         <Probe kind="Readiness" probe={ready} online={online} />
         <article className="rounded-[var(--radius)] border border-line bg-surface p-5">

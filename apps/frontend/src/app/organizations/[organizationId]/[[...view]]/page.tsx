@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ExecutionScreen } from "@/features/agents/executions";
+import { McpScreen, type View } from "@/features/mcp/screens";
 import { OrganizationScreen, type Section } from "@/features/organizations/organization-screen";
 
 const sections = new Set<Section>([
@@ -19,6 +20,24 @@ export default async function Page({
   searchParams: Promise<{ setup?: string }>;
 }) {
   const { organizationId, view = [] } = await params;
+  if (view[0] === "workspaces" && view[2] === "mcp") {
+    const section = z
+      .enum(["marketplace", "registry", "playground", "datasets", "documents", "history"])
+      .safeParse(view[3] ?? "marketplace");
+    if (
+      view.length > 4 ||
+      !section.success ||
+      !z.uuid().safeParse(organizationId).success ||
+      !z.uuid().safeParse(view[1]).success
+    )
+      notFound();
+    return (
+      <McpScreen
+        location={{ org: organizationId, workspace: view[1] }}
+        view={section.data as View}
+      />
+    );
+  }
   if (view[0] === "workspaces" && view[2] === "executions") {
     const target = view[3] ?? "task";
     if (

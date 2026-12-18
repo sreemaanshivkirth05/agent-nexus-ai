@@ -9,7 +9,9 @@ from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
 from shared.agent.contracts import EventPayload, ExecutionBudget, ExecutionState, TaskRequest
+from shared.mcp.client import MCPClient
 from supervisor.graph import Supervisor
+from supervisor.mcp_router import MCPRouter
 from supervisor.providers import (
     DeterministicProvider,
     OllamaProvider,
@@ -29,6 +31,7 @@ class Worker:
         self.identity = uuid4()
         self.lock = asyncio.Lock()
         self.provider_available = False
+        self.mcp = MCPClient(concurrency=2, timeout=3)
 
     async def scalar(self, sql: str, *values):
         async with self.lock, self.connection.cursor() as cursor:
@@ -75,7 +78,13 @@ class Worker:
         except (ValidationError, ValueError, TypeError):
             await self.scalar("SELECT nexus_agents.finish(%s,%s,%s,%s,%s)", *fence, "failed", None)
             return
-        supervisor = Supervisor(self.provider, task, budget, emit)
+        supervisor = Supervisor(
+            self.provider,
+            task,
+            budget,
+            emit,
+            MCPRouter(self.identity, self.scalar, self.mcp),
+        )
         running = asyncio.create_task(supervisor.run())
         try:
             while not running.done():

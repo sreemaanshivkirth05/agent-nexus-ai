@@ -57,6 +57,10 @@ const tool = z.object({
     .nullable(),
   workspace: z.object({ schema_version, id: uuid, name: text, slug: text }).nullable(),
   error: z.object({ schema_version, code: text, message: text }).nullable(),
+  mcp_server: z.literal("analytics").nullish(),
+  mcp_tool: z.literal("calculate_numeric_summary").nullish(),
+  mcp_duration_ms: z.number().int().nullish(),
+  mcp_invocation_id: uuid.nullish(),
 });
 const plan = z.object({
   schema_version,
@@ -146,6 +150,9 @@ export const eventSchema = z.object({
   ]),
   summary: text,
   step_id: text.nullable(),
+  mcp_server: z.literal("analytics").nullish(),
+  mcp_tool: z.literal("calculate_numeric_summary").nullish(),
+  mcp_transport: z.literal("streamable_http").nullish(),
 }) satisfies z.ZodType<Schemas["ExecutionEvent"]>;
 
 export type Execution = z.infer<typeof executionSchema>;

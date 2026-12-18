@@ -1,4 +1,5 @@
 import asyncio
+import json
 import re
 from typing import Protocol
 from urllib.parse import urlsplit
@@ -180,6 +181,15 @@ class OllamaProvider:
                             + task.workspace.model_dump_json()
                             + "\nClarification: "
                             + (task.clarification.model_dump_json() if task.clarification else "")
+                            + "\nAuthorized MCP tools: "
+                            + json.dumps(
+                                [
+                                    tool.model_dump(
+                                        mode="json", include={"name", "input_schema", "fingerprint"}
+                                    )
+                                    for tool in task.authorized_mcp_tools
+                                ]
+                            )
                             + "\nValidation feedback: "
                             + feedback,
                         ),

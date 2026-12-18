@@ -28,6 +28,7 @@ from shared.agent.contracts import (
     ToolRequest,
     ToolResult,
 )
+from shared.mcp.contracts import ToolDefinition
 from supervisor.providers import InvalidPlan, PlannerProvider, ProviderUnavailable, validate_plan
 
 Emit = Callable[[EventPayload], Awaitable[None]]
@@ -57,6 +58,9 @@ def values_for(task: TaskRequest) -> list[float]:
 
 
 class TaskRouter:
+    async def authorized_tools(self, task: TaskRequest) -> tuple[ToolDefinition, ...]:
+        return ()
+
     async def run(self, request: ToolRequest, task: TaskRequest) -> ToolResult:
         if request.capability == Capability.WORKSPACE_CONTEXT:
             return ToolResult(
@@ -167,6 +171,7 @@ class Supervisor:
         self.emit = emit
         self.router = router or TaskRouter()
         self.reviewer = QualityReviewer()
+        self.discovered = False
         self.config = {
             "configurable": {"thread_id": str(task.execution_id)},
             "recursion_limit": budget.recursion,
@@ -177,6 +182,10 @@ class Supervisor:
         await self.emit(EventPayload(kind=kind, summary=summary, step_id=step))
 
     async def plan(self, state: State) -> State:
+        if not self.discovered:
+            tools = await self.router.authorized_tools(self.task)
+            self.task = self.task.model_copy(update={"authorized_mcp_tools": tools})
+            self.discovered = True
         used = state.get("model_calls", 0)
         # Planner attempts count against the budget even for deterministic planning.
         if used >= self.budget.model_calls:
@@ -284,10 +293,7 @@ class Supervisor:
         plan = ExecutionPlan.model_validate(state["plan"])
         selected = [step for step in plan.steps if step.id in selection]
         await asyncio.gather(
-            *(
-                self.report("step_started", "Authorized local tool started.", step.id)
-                for step in selected
-            )
+            *(self.report("step_started", "Authorized tool started.", step.id) for step in selected)
         )
 
         async def attempt(step: PlanStep) -> ToolResult:
@@ -307,12 +313,19 @@ class Supervisor:
 
         results = await asyncio.gather(*(attempt(step) for step in selected))
         for result in results:
-            if result.status == "completed":
-                await self.report(
-                    "step_completed", "Local tool produced a structured result.", result.step_id
+            success = result.status == "completed"
+            await self.emit(
+                EventPayload(
+                    kind="step_completed" if success else "step_failed",
+                    summary="Tool produced a structured result."
+                    if success
+                    else "Tool did not complete.",
+                    step_id=result.step_id,
+                    mcp_server=result.mcp_server,
+                    mcp_tool=result.mcp_tool,
+                    mcp_transport="streamable_http" if result.mcp_server else None,
                 )
-            else:
-                await self.report("step_failed", "Local tool did not complete.", result.step_id)
+            )
         return {
             "tools": state.get("tools", [])
             + [result.model_dump(mode="json") for result in results],

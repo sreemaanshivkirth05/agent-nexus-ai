@@ -31,6 +31,8 @@ import {
   states,
 } from "./contracts";
 import { useAgentRuntime } from "./registry";
+import { useCatalog } from "@/features/mcp/common";
+import { pageBase } from "@/features/mcp/contracts";
 
 type Location = { org: string; workspace: string };
 const runningStates = new Set(["queued", "running", "cancellation_requested"]);
@@ -126,6 +128,9 @@ function AuthorizedExecution({
 
 function TaskForm({ location, role }: { location: Location; role: string }) {
   const runtime = useAgentRuntime();
+  const catalog = useCatalog(location);
+  const analytics = catalog.data?.servers.find((item) => item.id === "analytics");
+  const numeric = analytics?.tools.find((item) => item.name === "calculate_numeric_summary");
   const { session } = useSession();
   const client = useQueryClient();
   const router = useRouter();
@@ -146,6 +151,14 @@ function TaskForm({ location, role }: { location: Location; role: string }) {
   const ready = runtime.data?.availability === "available" && runtime.data.model_available;
   return (
     <>
+      {capability === "numeric_summary" && (
+        <div className="rounded border border-line bg-surface p-3 text-sm">
+          {numeric?.enabled
+            ? `Analytics MCP · ${analytics?.status.replaceAll("_", " ")}. Example: calculate the total of 12, 18 and 24.`
+            : "Numeric summaries require the approved Analytics MCP tool in this workspace."}{" "}
+          <TextLink href={`${pageBase(location)}/registry`}>Tool Registry</TextLink>
+        </div>
+      )}
       {runtime.isError ? (
         <ErrorNotice error={runtime.error} retry={runtime.refetch} />
       ) : (
@@ -463,6 +476,8 @@ function Details({ location, id, role }: { location: Location; id: string; role:
                 <strong className="text-sm capitalize">{item.kind.replaceAll("_", " ")}</strong>
                 <span className="text-sm text-muted">
                   {item.summary}
+                  {item.mcp_tool &&
+                    ` · MCP ${item.mcp_server} / ${item.mcp_tool} · Streamable HTTP`}
                   {item.step_id && ` · ${item.step_id}`}
                 </span>
                 <time className="text-xs text-muted" dateTime={item.occurred_at}>
@@ -595,6 +610,12 @@ function PlanResult({ run }: { run: Execution }) {
                   {output?.workspace && (
                     <p className="text-sm">
                       {output.workspace.name} · {output.workspace.slug}
+                    </p>
+                  )}
+                  {output?.mcp_tool && (
+                    <p className="text-sm text-muted">
+                      MCP {output.mcp_server} · {output.mcp_tool} · {output.mcp_duration_ms} ms
+                      {output.error ? ` · ${output.error.code.replaceAll("_", " ")}` : ""}
                     </p>
                   )}
                   {output?.error && <p className="text-sm text-danger">{output.error.message}</p>}

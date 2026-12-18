@@ -24,15 +24,21 @@ class Permission(StrEnum):
     TRANSFER_OWNER = "organization.transfer_owner"
     VIEW_EXECUTION = "execution.view"
     MANAGE_EXECUTION = "execution.manage"
+    VIEW_MCP = "mcp.view"
+    INVOKE_MCP = "mcp.invoke"
+    MANAGE_MCP = "mcp.manage"
 
 
-READ = frozenset({Permission.VIEW_ORG, Permission.VIEW_WORKSPACE, Permission.VIEW_EXECUTION})
-MEMBER = READ | {Permission.EDIT_WORKSPACE, Permission.MANAGE_EXECUTION}
+READ = frozenset(
+    {Permission.VIEW_ORG, Permission.VIEW_WORKSPACE, Permission.VIEW_EXECUTION, Permission.VIEW_MCP}
+)
+MEMBER = READ | {Permission.EDIT_WORKSPACE, Permission.MANAGE_EXECUTION, Permission.INVOKE_MCP}
 ADMIN = MEMBER | {
     Permission.EDIT_ORG,
     Permission.MANAGE_MEMBERS,
     Permission.MANAGE_ROLES,
     Permission.VIEW_AUDIT,
+    Permission.MANAGE_MCP,
 }
 PERMISSIONS = {
     "owner": ADMIN | {Permission.TRANSFER_OWNER},

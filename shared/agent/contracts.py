@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
+from shared.mcp.contracts import ToolDefinition
+
 ShortText = Annotated[
     str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=240)
 ]
@@ -107,6 +109,7 @@ class TaskRequest(Contract):
     task: TaskSubmission
     workspace: WorkspaceSnapshot
     clarification: Clarification | None = None
+    authorized_mcp_tools: tuple[ToolDefinition, ...] = Field(default=(), max_length=4)
 
 
 class StepDependency(Contract):
@@ -159,6 +162,10 @@ class ToolResult(Contract):
     workspace: WorkspaceSnapshot | None = None
     evidence: EvidenceReference | None = None
     error: ErrorInformation | None = None
+    mcp_server: Literal["analytics"] | None = None
+    mcp_tool: Literal["calculate_numeric_summary"] | None = None
+    mcp_duration_ms: Annotated[int, Field(ge=0, le=120000)] | None = None
+    mcp_invocation_id: UUID | None = None
 
 
 class QualityReview(Contract):
@@ -219,6 +226,9 @@ class EventPayload(Contract):
     ]
     summary: ShortText
     step_id: StepID | None = None
+    mcp_server: Literal["analytics"] | None = None
+    mcp_tool: Literal["calculate_numeric_summary"] | None = None
+    mcp_transport: Literal["streamable_http"] | None = None
 
 
 class ExecutionEvent(EventPayload):

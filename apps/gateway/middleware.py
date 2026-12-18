@@ -13,6 +13,7 @@ SECURITY_PATHS = (
     "/api/v1/auth",
     "/api/v1/organizations",
     "/api/v1/invitations",
+    "/api/v1/mcp-health",
 )
 MAX_API_BODY = 16 * 1024
 
@@ -137,6 +138,10 @@ class SecurityRequestMiddleware:
             return
 
         if scope["method"] not in {"POST", "PATCH", "DELETE", "PUT"}:
+            await self.app(scope, receive, send)
+            return
+
+        if scope["method"] == "POST" and scope["path"].endswith("/mcp/documents"):
             await self.app(scope, receive, send)
             return
 

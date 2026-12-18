@@ -68,23 +68,27 @@ export function Pagination({
   offset,
   hasNext,
   change,
+  pageSize = PAGE_SIZE,
+  maxOffset = 10000,
 }: {
   offset: number;
   hasNext: boolean;
   change: (offset: number) => void;
+  pageSize?: number;
+  maxOffset?: number;
 }) {
   return (
     <nav
       aria-label="Pagination"
       className="mt-4 flex items-center justify-end gap-2 text-sm text-muted"
     >
-      <span className="mr-1">Page {offset / PAGE_SIZE + 1}</span>
+      <span className="mr-1">Page {offset / pageSize + 1}</span>
       <Button
         variant="secondary"
         size="icon"
         aria-label="Previous page"
         disabled={offset === 0}
-        onClick={() => change(offset - PAGE_SIZE)}
+        onClick={() => change(offset - pageSize)}
       >
         <ChevronLeft />
       </Button>
@@ -92,8 +96,8 @@ export function Pagination({
         variant="secondary"
         size="icon"
         aria-label="Next page"
-        disabled={!hasNext || offset >= 10000}
-        onClick={() => change(offset + PAGE_SIZE)}
+        disabled={!hasNext || offset >= maxOffset}
+        onClick={() => change(offset + pageSize)}
       >
         <ChevronRight />
       </Button>

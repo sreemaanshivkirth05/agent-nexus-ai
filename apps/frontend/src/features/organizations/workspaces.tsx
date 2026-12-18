@@ -212,6 +212,9 @@ export function WorkspaceDetails({ org, id, role }: { org: string; id: string; r
         <Button asChild variant="secondary">
           <Link href={`${href}/${id}/executions/history`}>Execution history</Link>
         </Button>
+        <Button asChild variant="secondary">
+          <Link href={`${href}/${id}/mcp`}>MCP Marketplace</Link>
+        </Button>
       </div>
     </>
   );
