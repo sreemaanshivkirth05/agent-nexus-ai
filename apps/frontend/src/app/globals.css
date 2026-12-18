@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --background: #111116;
+  --surface: #17171e;
+  --surface-raised: #1e1e27;
+  --sidebar: #141419;
+  --foreground: #f3f2f7;
+  --muted: #aaa9b9;
+  --dim: #8f90a2;
+  --border: #333440;
+  --accent: #b8acff;
+  --accent-surface: #27223e;
+  --primary: #b5a7ff;
+  --primary-ink: #151128;
+  --success: #72d6aa;
+  --warning: #efc676;
+  --danger: #ff9ba3;
+  --radius: 7px;
+  --popover-shadow: 0 18px 40px #07070b80;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background: #f6f6fa;
+  --surface: #fbfbfe;
+  --surface-raised: #ededf5;
+  --sidebar: #f0f0f6;
+  --foreground: #232234;
+  --muted: #53546a;
+  --dim: #606176;
+  --border: #cbcbd8;
+  --accent: #5539a6;
+  --accent-surface: #eae4ff;
+  --primary: #5337a4;
+  --primary-ink: #fff;
+  --success: #176346;
+  --warning: #774d00;
+  --danger: #a92537;
+  --popover-shadow: 0 18px 35px #33335928;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-sidebar: var(--sidebar);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-surface: var(--accent-surface);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+button:not(:disabled),
+summary,
+select:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--accent-surface);
+  color: var(--accent);
+}
+[inert] {
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
