@@ -72,6 +72,10 @@ class OrganizationView(BaseModel):
     created_at: datetime
 
 
+class OrganizationAccess(BaseModel):
+    role: Role
+
+
 class WorkspaceView(OrganizationView):
     organization_id: UUID
 
@@ -97,6 +101,14 @@ class InvitationView(BaseModel):
     role: AssignedRole
     expires_at: datetime
     development_token: str
+
+
+class InvitationSummary(BaseModel):
+    id: UUID
+    intended_user_id: UUID
+    role: AssignedRole
+    expires_at: datetime
+    status: Literal["pending", "expired", "accepted", "revoked"]
 
 
 class AcceptInvitation(Input):
@@ -226,6 +238,17 @@ async def update_organization(
     return OrganizationView.model_validate(updated)
 
 
+@router.get("/organizations/{organization_id}/access")
+async def organization_access(
+    organization_id: UUID, database: GatewayDatabase, principal: Authenticated
+) -> OrganizationAccess:
+    async with authorized_tenant(database, principal, organization_id, Permission.VIEW_ORG) as (
+        _,
+        role,
+    ):
+        return OrganizationAccess.model_validate({"role": role})
+
+
 @router.get("/organizations/{organization_id}/members")
 async def list_members(
     organization_id: UUID, database: GatewayDatabase, principal: Authenticated, page: Pagination
@@ -242,6 +265,28 @@ async def list_members(
             **page.model_dump(),
         )
     return [MemberView.model_validate(item) for item in items]
+
+
+@router.get("/organizations/{organization_id}/invitations")
+async def list_invitations(
+    organization_id: UUID, database: GatewayDatabase, principal: Authenticated, page: Pagination
+) -> list[InvitationSummary]:
+    async with authorized_tenant(
+        database, principal, organization_id, Permission.MANAGE_MEMBERS
+    ) as (session, _):
+        items = await rows(
+            session,
+            """SELECT id, intended_user_id, role, expires_at,
+                      CASE WHEN revoked_at IS NOT NULL THEN 'revoked'
+                           WHEN accepted_at IS NOT NULL THEN 'accepted'
+                           WHEN expires_at <= clock_timestamp() THEN 'expired'
+                           ELSE 'pending' END AS status
+               FROM nexus_security.invitations WHERE organization_id = :org
+               ORDER BY created_at DESC, id DESC LIMIT :limit OFFSET :offset""",
+            org=organization_id,
+            **page.model_dump(),
+        )
+    return [InvitationSummary.model_validate(item) for item in items]
 
 
 @router.post("/organizations/{organization_id}/invitations", status_code=201)

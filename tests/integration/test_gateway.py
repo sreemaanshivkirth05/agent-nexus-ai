@@ -57,6 +57,7 @@ def test_info_and_openapi(app: FastAPI) -> None:
             "version": app.version,
             "api_version": "v1",
             "service": "gateway",
+            "database_mode": "standalone",
         }
         schema = client.get("/openapi.json").json()
         assert set(schema["paths"]) == {"/health/live", "/health/ready", "/api/v1/info"}

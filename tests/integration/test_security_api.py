@@ -627,6 +627,36 @@ def test_secure_cookie_default_over_https(migrated) -> None:
         assert gateway.post(f"{AUTH}/refresh", headers=browser).status_code == 200
 
 
+def test_frontend_access_and_invitation_reads_remain_tenant_authorized(client) -> None:
+    owner = account(client)
+    org = organization(client, owner)
+    viewer = account(client)
+    invitee = account(client)
+    assert client.get("/api/v1/info").json()["database_mode"] == "postgresql"
+    assert client.get(f"{org}/access", headers=owner["headers"]).json() == {"role": "owner"}
+    assert client.get(f"{org}/access", headers=viewer["headers"]).status_code == 404
+    assert accept(client, invite(client, org, owner, viewer, "viewer"), viewer).status_code == 200
+    assert client.get(f"{org}/access", headers=viewer["headers"]).json() == {"role": "viewer"}
+    assert client.get(f"{org}/invitations", headers=viewer["headers"]).status_code == 403
+    assert client.get(f"{org}/invitations", headers=invitee["headers"]).status_code == 404
+    pending = invite(client, org, owner, invitee)
+    listing = client.get(f"{org}/invitations?limit=1", headers=owner["headers"])
+    assert listing.status_code == 200
+    assert listing.headers["Cache-Control"] == "no-store"
+    record = listing.json()[0]
+    assert record["id"] == pending["id"] and record["status"] == "pending"
+    assert set(record) == {"id", "role", "status", "intended_user_id", "expires_at"}
+    assert pending["development_token"] not in listing.text
+    assert (
+        client.delete(f"{org}/invitations/{pending['id']}", headers=owner["headers"]).status_code
+        == 204
+    )
+    assert (
+        client.get(f"{org}/invitations?limit=1", headers=owner["headers"]).json()[0]["status"]
+        == "revoked"
+    )
+
+
 def test_ownership_transfer_is_serialized(client) -> None:
     owner = account(client)
     org = organization(client, owner)

@@ -1,6 +1,6 @@
 param(
     [ValidateRange(1, 65535)] [int] $Port = 8000,
-    [ValidateRange(1, 65535)] [int] $TrustedOriginPort = 8000,
+    [ValidateRange(1, 65535)] [int] $FrontendPort = 3000,
     [switch] $LocalAuth,
     [switch] $LocalInvitations
 )
@@ -16,7 +16,7 @@ try {
         $env:NEXUS_AUTH_ENABLED = 'true'
         $env:NEXUS_AUTH_COOKIE_SECURE = 'false'
         $env:NEXUS_AUTH_DEV_INVITATIONS = if ($LocalInvitations) { 'true' } else { 'false' }
-        $env:NEXUS_CORS_ALLOWED_ORIGINS = ConvertTo-Json -InputObject @("http://127.0.0.1:$TrustedOriginPort") -Compress
+        $env:NEXUS_CORS_ALLOWED_ORIGINS = ConvertTo-Json -InputObject @("http://127.0.0.1:$FrontendPort") -Compress
         if (-not $env:NEXUS_AUTH_SIGNING_KEY) {
             $env:NEXUS_AUTH_SIGNING_KEY = & './.venv/Scripts/python.exe' -c "import secrets; print(secrets.token_hex(32))"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }

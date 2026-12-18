@@ -43,6 +43,7 @@ class InfoResponse(BaseModel):
     version: str = PROJECT_VERSION
     api_version: Literal["v1"] = "v1"
     service: Literal["gateway"] = SERVICE
+    database_mode: Literal["standalone", "postgresql"]
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -136,6 +137,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/v1/info", tags=["Platform"])
     async def info() -> InfoResponse:
         """Identify the running gateway and its API version."""
-        return InfoResponse()
+        return InfoResponse(database_mode=settings.database_mode)
 
     return app

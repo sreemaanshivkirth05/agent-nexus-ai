@@ -1,0 +1,22 @@
+import type { components } from "./api.generated";
+
+type Schema = components["schemas"];
+export type Principal = Schema["Principal"];
+export type AccessResponse = Schema["AccessResponse"];
+export type Organization = Schema["OrganizationView"];
+export type Membership = Schema["OrganizationAccess"];
+export type Role = Membership["role"];
+export type Member = Schema["MemberView"];
+export type Workspace = Schema["WorkspaceView"];
+export type Invitation = Schema["InvitationSummary"];
+export type DevelopmentInvitation = Schema["InvitationView"];
+export type AuditEvent = Schema["AuditView"];
+export type SessionView = Schema["SessionView"];
+export type Info = Schema["InfoResponse"];
+export type Health = Schema["HealthResponse"];
+export type Credentials = Schema["Login"];
+export type Registration = Schema["Registration"];
+export type PasswordChange = Schema["PasswordChange"];
+export type Resource = Schema["ResourceCreate"];
+export type RoleAssignment = Schema["AssignRole"];
+export type InviteInput = Schema["Invite"];
