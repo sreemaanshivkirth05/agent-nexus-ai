@@ -79,6 +79,7 @@ class Membership(Record, Base):
 class Workspace(Record, Base):
     __tablename__ = "workspaces"
     __table_args__ = (
+        UniqueConstraint("id", "organization_id", name="uq_workspaces_id_org"),
         UniqueConstraint("organization_id", "slug", name="uq_workspaces_org_slug"),
         CheckConstraint("slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'", name="ck_workspaces_slug"),
         CheckConstraint("btrim(name) <> ''", name="ck_workspaces_name"),

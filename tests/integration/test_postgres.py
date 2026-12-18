@@ -77,7 +77,7 @@ def test_migration_round_trip(new_database) -> None:
             command.check(config)
             with engine.connect() as connection:
                 assert connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-                    "0002_authentication"
+                    "0003_agent_executions"
                 )
                 assert (
                     connection.scalar(text("SELECT to_regclass('nexus.workspaces')::text"))

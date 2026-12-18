@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Copy, ErrorNotice } from "@/components/ui/feedback";
 import { ApiError, healthSchema, infoSchema } from "@/lib/api";
 import { dateTime } from "@/lib/utils";
+import { AgentStatus } from "@/features/agents/registry";
 
 export function useHealth() {
   const { session } = useSession();
@@ -111,6 +112,7 @@ function Status() {
         </p>
       )}
       <div className="grid gap-4 lg:grid-cols-2">
+        <AgentStatus />
         <Probe kind="Liveness" probe={live} online={online} />
         <Probe kind="Readiness" probe={ready} online={online} />
         <article className="rounded-[var(--radius)] border border-line bg-surface p-5">

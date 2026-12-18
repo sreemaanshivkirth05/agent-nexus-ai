@@ -25,7 +25,7 @@ dependencies = [
 dev = ["httpx2>=2,<3", "pytest>=8.3,<10", "ruff>=0.11,<1"]
 
 [tool.setuptools.packages.find]
-include = ["apps.gateway*", "shared.config*", "shared.database*", "shared.observability*"]
+include = ["apps.gateway*", "shared.config*", "shared.database*", "shared.observability*", "shared.agent*"]
 
 [tool.pytest.ini_options]
 minversion = "8.3"

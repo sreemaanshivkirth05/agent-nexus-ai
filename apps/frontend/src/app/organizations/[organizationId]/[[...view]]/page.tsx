@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { ExecutionScreen } from "@/features/agents/executions";
 import { OrganizationScreen, type Section } from "@/features/organizations/organization-screen";
 
 const sections = new Set<Section>([
@@ -18,6 +19,17 @@ export default async function Page({
   searchParams: Promise<{ setup?: string }>;
 }) {
   const { organizationId, view = [] } = await params;
+  if (view[0] === "workspaces" && view[2] === "executions") {
+    const target = view[3] ?? "task";
+    if (
+      !z.uuid().safeParse(organizationId).success ||
+      !z.uuid().safeParse(view[1]).success ||
+      view.length > 4 ||
+      (target !== "task" && target !== "history" && !z.uuid().safeParse(target).success)
+    )
+      notFound();
+    return <ExecutionScreen location={{ org: organizationId, workspace: view[1] }} view={target} />;
+  }
   const requested = (view[0] ?? "home") as Section;
   if (
     !z.uuid().safeParse(organizationId).success ||

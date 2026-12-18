@@ -203,6 +203,16 @@ export function WorkspaceDetails({ org, id, role }: { org: string; id: string; r
           <dd className="mt-1">{dateTime(record.created_at)}</dd>
         </div>
       </dl>
+      <div className="flex flex-wrap gap-2">
+        {permissions(role).workspaceWrite && (
+          <Button asChild>
+            <Link href={`${href}/${id}/executions`}>Task Workspace</Link>
+          </Button>
+        )}
+        <Button asChild variant="secondary">
+          <Link href={`${href}/${id}/executions/history`}>Execution history</Link>
+        </Button>
+      </div>
     </>
   );
 }

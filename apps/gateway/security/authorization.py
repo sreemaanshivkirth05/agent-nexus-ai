@@ -22,15 +22,12 @@ class Permission(StrEnum):
     EDIT_WORKSPACE = "workspace.edit"
     VIEW_AUDIT = "audit.view"
     TRANSFER_OWNER = "organization.transfer_owner"
+    VIEW_EXECUTION = "execution.view"
+    MANAGE_EXECUTION = "execution.manage"
 
 
-READ = frozenset(
-    {
-        Permission.VIEW_ORG,
-        Permission.VIEW_WORKSPACE,
-    }
-)
-MEMBER = READ | {Permission.EDIT_WORKSPACE}
+READ = frozenset({Permission.VIEW_ORG, Permission.VIEW_WORKSPACE, Permission.VIEW_EXECUTION})
+MEMBER = READ | {Permission.EDIT_WORKSPACE, Permission.MANAGE_EXECUTION}
 ADMIN = MEMBER | {
     Permission.EDIT_ORG,
     Permission.MANAGE_MEMBERS,

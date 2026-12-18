@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware import Middleware
 
+from apps.gateway import agents
 from apps.gateway.errors import (
     REQUEST_ID_HEADER,
     ErrorEnvelope,
@@ -112,6 +113,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.include_router(auth.router)
         app.include_router(organizations.router)
         app.include_router(workspaces.router)
+        app.include_router(agents.registry)
+        app.include_router(agents.executions)
 
     @app.get("/health/live", tags=["Health"])
     async def liveness() -> HealthResponse:

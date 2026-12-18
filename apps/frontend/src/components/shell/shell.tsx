@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import {
   Activity,
+  Box,
   Building2,
   ChevronDown,
   ChevronRight,
@@ -50,6 +51,7 @@ const organizationNav = [
   { label: "Settings", segment: "/settings", icon: Settings2, capability: null },
 ] as const;
 const globalNav = [
+  { label: "Agent Registry", href: "/agents", icon: Box },
   { label: "Organizations", href: "/organizations", icon: Building2 },
   { label: "System Health", href: "/system-health", icon: Activity },
   { label: "Profile & Security", href: "/security", icon: Shield },

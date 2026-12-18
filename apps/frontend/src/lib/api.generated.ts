@@ -384,6 +384,143 @@ export interface paths {
         patch: operations["update_workspace_api_v1_organizations__organization_id__workspaces__workspace_id__patch"];
         trace?: never;
     };
+    "/api/v1/agent-runtime": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent Runtime */
+        get: operations["agent_runtime_api_v1_agent_runtime_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Agents */
+        get: operations["list_agents_api_v1_agents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{agent_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent */
+        get: operations["get_agent_api_v1_agents__agent_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/workspaces/{workspace_id}/executions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_api_v1_organizations__organization_id__workspaces__workspace_id__executions_get"];
+        put?: never;
+        /** Submit */
+        post: operations["submit_api_v1_organizations__organization_id__workspaces__workspace_id__executions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/workspaces/{workspace_id}/executions/{execution_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Details */
+        get: operations["details_api_v1_organizations__organization_id__workspaces__workspace_id__executions__execution_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/workspaces/{workspace_id}/executions/{execution_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events */
+        get: operations["events_api_v1_organizations__organization_id__workspaces__workspace_id__executions__execution_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/workspaces/{workspace_id}/executions/{execution_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_api_v1_organizations__organization_id__workspaces__workspace_id__executions__execution_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/workspaces/{workspace_id}/executions/{execution_id}/clarification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clarify */
+        post: operations["clarify_api_v1_organizations__organization_id__workspaces__workspace_id__executions__execution_id__clarification_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -469,6 +606,35 @@ export interface components {
             /** Expires In */
             expires_in: number;
         };
+        /** AgentIdentity */
+        AgentIdentity: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "supervisor" | "planner" | "router" | "reviewer";
+            /** Name */
+            name: string;
+            /**
+             * Framework
+             * @default langgraph
+             * @constant
+             */
+            framework: "langgraph";
+            /** Responsibilities */
+            responsibilities: string;
+            /** Capabilities */
+            capabilities: components["schemas"]["Capability"][];
+            availability: components["schemas"]["Availability"];
+            /** Provider */
+            provider: ("deterministic" | "ollama" | "unavailable") | null;
+        };
         /** AssignRole */
         AssignRole: {
             /**
@@ -515,6 +681,44 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /**
+         * Availability
+         * @enum {string}
+         */
+        Availability: "available" | "unavailable" | "not_configured" | "not_implemented";
+        /** Cancellation */
+        Cancellation: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Execution Id
+             * Format: uuid
+             */
+            execution_id: string;
+            state: components["schemas"]["ExecutionState"];
+        };
+        /**
+         * Capability
+         * @enum {string}
+         */
+        Capability: "numeric_summary" | "workspace_context";
+        /** Clarification */
+        Clarification: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Response */
+            response: string;
+            /** Numbers */
+            numbers?: number[];
+        };
         /** ErrorDetail */
         ErrorDetail: {
             /** Code */
@@ -527,6 +731,147 @@ export interface components {
         /** ErrorEnvelope */
         ErrorEnvelope: {
             error: components["schemas"]["ErrorDetail"];
+        };
+        /** ErrorInformation */
+        ErrorInformation: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+        };
+        /** EvidenceReference */
+        EvidenceReference: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "submitted_numbers" | "authorized_workspace";
+            /** Reference */
+            reference: string;
+        };
+        /** ExecutionEvent */
+        ExecutionEvent: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "queued" | "started" | "plan_created" | "plan_validated" | "step_started" | "step_completed" | "step_failed" | "retry_scheduled" | "review_started" | "review_completed" | "clarification_required" | "clarification_received" | "cancellation_requested" | "finished";
+            /** Summary */
+            summary: string;
+            /** Step Id */
+            step_id?: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+        };
+        /** ExecutionPlan */
+        ExecutionPlan: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Objective Summary */
+            objective_summary: string;
+            /** Assumptions */
+            assumptions?: string[];
+            /** Steps */
+            steps?: components["schemas"]["PlanStep"][];
+            /** Clarification */
+            clarification?: string | null;
+            /** Unavailable */
+            unavailable?: string[];
+            /**
+             * Complexity
+             * @default low
+             * @enum {string}
+             */
+            complexity: "low" | "medium" | "high";
+        };
+        /**
+         * ExecutionState
+         * @enum {string}
+         */
+        ExecutionState: "queued" | "running" | "waiting_for_clarification" | "cancellation_requested" | "cancelled" | "completed" | "partially_completed" | "failed";
+        /** ExecutionView */
+        ExecutionView: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
+            /**
+             * Actor Id
+             * Format: uuid
+             */
+            actor_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Objective */
+            objective: string;
+            state: components["schemas"]["ExecutionState"];
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "deterministic" | "ollama" | "unavailable";
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            result: components["schemas"]["TaskResult"] | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -673,6 +1018,47 @@ export interface components {
              */
             created_at: string;
         };
+        /** ModelUsage */
+        ModelUsage: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "deterministic" | "ollama" | "unavailable";
+            /** Model Name */
+            model_name?: string | null;
+            /** Calls */
+            calls: number;
+            /** Input Tokens */
+            input_tokens?: number | null;
+            /** Output Tokens */
+            output_tokens?: number | null;
+        };
+        /** NumericSummary */
+        NumericSummary: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Count */
+            count: number;
+            /** Total */
+            total: number;
+            /** Mean */
+            mean: number;
+            /** Minimum */
+            minimum: number;
+            /** Maximum */
+            maximum: number;
+        };
         /** OrganizationAccess */
         OrganizationAccess: {
             /**
@@ -719,6 +1105,22 @@ export interface components {
              */
             new_password: string;
         };
+        /** PlanStep */
+        PlanStep: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Id */
+            id: string;
+            capability: components["schemas"]["Capability"];
+            /** Expected Output */
+            expected_output: string;
+            /** Dependencies */
+            dependencies?: components["schemas"]["StepDependency"][];
+        };
         /** Principal */
         Principal: {
             /**
@@ -733,6 +1135,28 @@ export interface components {
             session_id: string;
             /** Username */
             username: string;
+        };
+        /** QualityReview */
+        QualityReview: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "revision_required" | "incomplete";
+            /** Issues */
+            issues?: string[];
+            /** Evidence */
+            evidence?: components["schemas"]["EvidenceReference"][];
+            /** Revisions */
+            revisions?: string[];
+            /** Limitations */
+            limitations?: string[];
         };
         /** Registration */
         Registration: {
@@ -758,6 +1182,27 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** RuntimeStatus */
+        RuntimeStatus: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            availability: components["schemas"]["Availability"];
+            /** Provider */
+            provider?: ("deterministic" | "ollama" | "unavailable") | null;
+            /** Model Name */
+            model_name?: string | null;
+            /**
+             * Model Available
+             * @default false
+             */
+            model_available: boolean;
+            /** Checked At */
+            checked_at?: string | null;
+        };
         /** SessionView */
         SessionView: {
             /**
@@ -778,6 +1223,72 @@ export interface components {
             /** Current */
             current: boolean;
         };
+        /** StepDependency */
+        StepDependency: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Step Id */
+            step_id: string;
+        };
+        /** TaskResult */
+        TaskResult: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            plan?: components["schemas"]["ExecutionPlan"] | null;
+            /** Tools */
+            tools?: components["schemas"]["ToolResult"][];
+            review: components["schemas"]["QualityReview"];
+            usage: components["schemas"]["ModelUsage"];
+            /** Limitation */
+            limitation?: string | null;
+        };
+        /** TaskSubmission */
+        TaskSubmission: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Objective */
+            objective: string;
+            capability: components["schemas"]["Capability"];
+            /** Numbers */
+            numbers?: number[];
+            /**
+             * Idempotency Key
+             * Format: uuid
+             */
+            idempotency_key: string;
+        };
+        /** ToolResult */
+        ToolResult: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Step Id */
+            step_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "completed" | "failed" | "blocked" | "cancelled";
+            numeric?: components["schemas"]["NumericSummary"] | null;
+            workspace?: components["schemas"]["WorkspaceSnapshot"] | null;
+            evidence?: components["schemas"]["EvidenceReference"] | null;
+            error?: components["schemas"]["ErrorInformation"] | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -790,6 +1301,24 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WorkspaceSnapshot */
+        WorkspaceSnapshot: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
         };
         /** WorkspaceView */
         WorkspaceView: {
@@ -2093,6 +2622,419 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkspaceView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    agent_runtime_api_v1_agent_runtime_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeStatus"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_agents_api_v1_agents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentIdentity"][];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_agent_api_v1_agents__agent_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentIdentity"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    history_api_v1_organizations__organization_id__workspaces__workspace_id__executions_get: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["ExecutionState"] | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organization_id: string;
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    submit_api_v1_organizations__organization_id__workspaces__workspace_id__executions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskSubmission"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionView"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    details_api_v1_organizations__organization_id__workspaces__workspace_id__executions__execution_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                workspace_id: string;
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    events_api_v1_organizations__organization_id__workspaces__workspace_id__executions__execution_id__events_get: {
+        parameters: {
+            query?: {
+                after?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                organization_id: string;
+                workspace_id: string;
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionEvent"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    cancel_api_v1_organizations__organization_id__workspaces__workspace_id__executions__execution_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                workspace_id: string;
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cancellation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clarify_api_v1_organizations__organization_id__workspaces__workspace_id__executions__execution_id__clarification_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                workspace_id: string;
+                execution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Clarification"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    /** @description Server-generated UUID for request correlation */
+                    "X-Request-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionView"];
                 };
             };
             /** @description Validation Error */
