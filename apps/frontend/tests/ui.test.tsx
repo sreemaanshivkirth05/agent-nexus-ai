@@ -84,21 +84,3 @@ it("switches tabs with the keyboard and hides the previous panel", async () => {
   expect(screen.getByRole("tabpanel", { name: "Sessions" })).toHaveTextContent("Active sessions");
   expect(screen.queryByRole("tabpanel", { name: "Account" })).toBeNull();
 });
-
-it("switches tabs with the keyboard and hides the previous panel", async () => {
-  const user = userEvent.setup();
-  render(
-    <Tabs
-      label="Settings sections"
-      items={[
-        { label: "Account", content: "Account settings" },
-        { label: "Sessions", content: "Active sessions" },
-      ]}
-    />,
-  );
-  screen.getByRole("tab", { name: "Account" }).focus();
-  await user.keyboard("{ArrowRight}");
-  expect(screen.getByRole("tab", { name: "Sessions" })).toHaveFocus();
-  expect(screen.getByRole("tabpanel", { name: "Sessions" })).toHaveTextContent("Active sessions");
-  expect(screen.queryByRole("tabpanel", { name: "Account" })).toBeNull();
-});

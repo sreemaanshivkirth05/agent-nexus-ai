@@ -1186,7 +1186,7 @@ export interface components {
             name: string;
             /**
              * Version
-             * @default 2.0.0
+             * @default 0.2.0
              */
             version: string;
             /**

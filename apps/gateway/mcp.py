@@ -112,6 +112,7 @@ async def status(session: AsyncSession, workspace_id: UUID | None = None):
     for saved in server_rows:
         server = ServerID(saved["id"])
         name, description = SERVERS[server]
+        enabled = overrides.get(server, True)
         tools = []
         if workspace_id:
             records = await rows(
@@ -135,9 +136,8 @@ async def status(session: AsyncSession, workspace_id: UUID | None = None):
                 id=server,
                 name=name,
                 description=description,
-                status=Status.DISABLED
-                if overrides.get(server) is False
-                else availability(server, saved),
+                status=availability(server, saved) if enabled else Status.DISABLED,
+                enabled=enabled,
                 observed_at=saved["observed_at"],
                 discovered_at=saved["discovered_at"],
                 tools=tools,

@@ -215,12 +215,10 @@ def test_workspace_server_and_tool_policy_are_enforced(client, stack):
     assert invoke(client, base, owner, "analytics", name, fingerprint, {"numbers": [7, 8]})[
         "output"
     ]
-    assert (
-        client.patch(
-            f"{base}/servers/analytics", headers=owner["headers"], json={"enabled": False}
-        ).json()["status"]
-        == "disabled"
-    )
+    disabled = client.patch(
+        f"{base}/servers/analytics", headers=owner["headers"], json={"enabled": False}
+    ).json()
+    assert disabled["status"] == "disabled" and disabled["enabled"] is False
     assert (
         invoke(client, base, owner, "analytics", name, fingerprint, {"numbers": [7, 8]})["error"][
             "category"
@@ -229,3 +227,7 @@ def test_workspace_server_and_tool_policy_are_enforced(client, stack):
     )
     response = client.get(f"{base}/history", headers=viewer["headers"])
     assert response.status_code == 200 and len(response.json()) == 2
+    enabled = client.patch(
+        f"{base}/servers/analytics", headers=owner["headers"], json={"enabled": True}
+    ).json()
+    assert enabled["status"] == "available" and enabled["enabled"] is True

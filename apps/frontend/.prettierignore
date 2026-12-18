@@ -1,5 +1,4 @@
 .next/
-package-lock.json
 .openapi.json
 src/lib/api.generated.ts
 test-results/
