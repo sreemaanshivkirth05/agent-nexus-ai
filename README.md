@@ -12,6 +12,14 @@ Agent Nexus AI is an enterprise platform for teams to configure, connect, and op
 - Four local MCP servers for analytics, synthetic business data, document processing and managed-file metadata. Workspace administrators discover servers and authorize reviewed tools. The Playground, data explorer, document library and invocation history show actual gateway data.
 - Deterministic test mode and optional Ollama inference using an existing local model. Ollama availability is reported separately from gateway health.
 
+## Additions on main
+
+- The gateway limits login attempts by client and normalized account name. Authenticated requests have separate per-account read and write budgets. Limits apply to each gateway process.
+- Structured gateway logging emits reviewed event names and validated request IDs, HTTP status codes and durations.
+- Python modules provide evidence-linked research report exports (Markdown, PDF and DOCX), deterministic forecasting with holdout backtesting, operations policy evaluation, scoped A2A grant validation and bounded workflow graph validation. These modules are importable building blocks. The public application retains the Batches 1–6 workflow and UI scope.
+
+The latest tagged release remains v0.2.0. Six of 30 roadmap batches are complete on the public branch (20%).
+
 ## Architecture
 
 ```mermaid
