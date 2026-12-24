@@ -171,8 +171,8 @@ async def register(data: Registration, request: Request, database: GatewayDataba
 async def login(
     data: Login, request: Request, response: Response, database: GatewayDatabase
 ) -> AccessResponse:
-    request.app.state.auth_limiter.check(request, "login")
     username = data.username.lower()
+    request.app.state.auth_limiter.check(request, "login", account=username)
     async with database.sessions.begin() as session:
         record = await row(session, LOGIN_RECORD, username=username)
         if record is not None:

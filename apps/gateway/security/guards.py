@@ -41,22 +41,57 @@ class AuthLimiter:
         self.deadline = monotonic() + self.WINDOW
         self.peers: Counter[tuple[str, str]] = Counter()
         self.total: Counter[str] = Counter()
+        self.accounts: Counter[str] = Counter()
 
-    def check(self, request: Request, operation: str) -> None:
+    def check(self, request: Request, operation: str, *, account: str | None = None) -> None:
         now = monotonic()
         if now >= self.deadline:
             self.deadline = now + self.WINDOW
             self.peers.clear()
             self.total.clear()
+            self.accounts.clear()
         peer = request.client.host if request.client else "unknown"
         key = (operation, peer)
         peer_limit, total_limit = self.LIMITS[operation]
-        if self.peers[key] >= peer_limit or self.total[operation] >= total_limit:
+        if (
+            self.peers[key] >= peer_limit
+            or self.total[operation] >= total_limit
+            or (account is not None and self.accounts[account] >= peer_limit)
+        ):
             raise HTTPException(
                 status_code=429, headers={"Retry-After": str(math.ceil(self.deadline - now))}
             )
         self.peers[key] += 1
         self.total[operation] += 1
+        if account is not None:
+            self.accounts[account] += 1
+
+
+class ApiLimiter:
+    WINDOW = 60
+    READS = 900
+    WRITES = 150
+    # Bound one process's verified-principal buckets and aggregate traffic.
+    TOTAL = 6000
+
+    def __init__(self) -> None:
+        self.deadline = monotonic() + self.WINDOW
+        self.counts: Counter[tuple[UUID, bool]] = Counter()
+        self.total = 0
+
+    def check(self, actor: UUID, write: bool) -> None:
+        now = monotonic()
+        if now >= self.deadline:
+            self.deadline = now + self.WINDOW
+            self.counts.clear()
+            self.total = 0
+        key = (actor, write)
+        if self.counts[key] >= (self.WRITES if write else self.READS) or self.total >= self.TOTAL:
+            raise HTTPException(
+                status_code=429, headers={"Retry-After": str(math.ceil(self.deadline - now))}
+            )
+        self.counts[key] += 1
+        self.total += 1
 
 
 async def current_principal(
@@ -79,6 +114,7 @@ async def current_principal(
         )
     if result is None or result["username"] is None:
         raise auth_error()
+    request.app.state.api_limiter.check(token.user_id, request.method not in {"GET", "HEAD"})
     return Principal(
         user_id=token.user_id, session_id=token.session_id, username=result["username"]
     )

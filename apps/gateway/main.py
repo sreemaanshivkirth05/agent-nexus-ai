@@ -23,7 +23,7 @@ from apps.gateway.middleware import (
     SecurityRequestMiddleware,
 )
 from apps.gateway.security import auth, organizations, workspaces
-from apps.gateway.security.guards import AuthLimiter
+from apps.gateway.security.guards import ApiLimiter, AuthLimiter
 from apps.gateway.security.tokens import AccessTokens, Passwords
 from shared.config.settings import Settings
 from shared.database.connection import Database
@@ -61,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 app.state.passwords = Passwords()
                 await app.state.passwords.start()
                 app.state.auth_limiter = AuthLimiter()
+                app.state.api_limiter = ApiLimiter()
                 mcp.setup(app)
             app.state.ready = True
             logger.info("gateway_started")
